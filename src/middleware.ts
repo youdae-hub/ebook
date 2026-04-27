@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { verifyToken } from "@/lib/auth/jwt";
 
-const protectedPaths = ["/library", "/editor", "/api/books", "/api/bookmarks"];
+const protectedPaths = ["/library", "/editor", "/api/books", "/api/bookmarks", "/api/upload-image"];
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -35,5 +35,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/library/:path*", "/editor/:path*", "/api/books/:path*", "/api/bookmarks/:path*"],
+  matcher: ["/library/:path*", "/editor/:path*", "/api/books/:path*", "/api/bookmarks/:path*", "/api/upload-image/:path*"],
 };

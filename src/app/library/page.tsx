@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Book, Upload, LogOut } from "lucide-react";
+import { Book, LogOut, PenTool } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/auth/session";
 import { logout } from "@/lib/auth/actions";
+import { createBook } from "@/lib/book-actions";
 import { Button } from "@/components/ui/button";
 import {
   Card,
-  CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
@@ -48,7 +48,15 @@ export default async function LibraryPage() {
       <main className="flex-1 container mx-auto px-4 py-8">
         <div className="flex items-center justify-between mb-8">
           <h1 className="text-3xl font-bold">내 서재</h1>
-          <UploadButton />
+          <div className="flex items-center gap-2">
+            <form action={createBook}>
+              <Button variant="outline" type="submit">
+                <PenTool className="h-4 w-4 mr-2" />
+                새 Ebook 만들기
+              </Button>
+            </form>
+            <UploadButton />
+          </div>
         </div>
 
         {books.length === 0 ? (
@@ -64,35 +72,50 @@ export default async function LibraryPage() {
           </div>
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-            {books.map((book) => (
-              <Link key={book.id} href={`/reader/${book.id}`}>
-                <Card className="h-full hover:shadow-lg transition-shadow cursor-pointer">
-                  <div className="aspect-[3/4] bg-muted rounded-t-xl overflow-hidden">
-                    {book.coverImage ? (
-                      <img
-                        src={book.coverImage}
-                        alt={book.title}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center">
-                        <Book className="h-12 w-12 text-muted-foreground/30" />
-                      </div>
-                    )}
-                  </div>
-                  <CardHeader className="p-4">
-                    <CardTitle className="text-sm line-clamp-2">
-                      {book.title}
-                    </CardTitle>
-                    {book.author && (
-                      <CardDescription className="text-xs">
-                        {book.author}
-                      </CardDescription>
-                    )}
-                  </CardHeader>
-                </Card>
-              </Link>
-            ))}
+            {books.map((book) => {
+              const href =
+                book.source === "AUTHORED" && book.status === "DRAFT"
+                  ? `/editor/${book.id}`
+                  : `/reader/${book.id}`;
+              return (
+                <Link key={book.id} href={href}>
+                  <Card className="h-full hover:shadow-lg transition-shadow cursor-pointer">
+                    <div className="aspect-[3/4] bg-muted rounded-t-xl overflow-hidden relative">
+                      {book.coverImage ? (
+                        <img
+                          src={book.coverImage}
+                          alt={book.title}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center">
+                          {book.source === "AUTHORED" ? (
+                            <PenTool className="h-12 w-12 text-muted-foreground/30" />
+                          ) : (
+                            <Book className="h-12 w-12 text-muted-foreground/30" />
+                          )}
+                        </div>
+                      )}
+                      {book.status === "DRAFT" && (
+                        <span className="absolute top-2 right-2 bg-yellow-500 text-white text-xs px-2 py-0.5 rounded">
+                          임시저장
+                        </span>
+                      )}
+                    </div>
+                    <CardHeader className="p-4">
+                      <CardTitle className="text-sm line-clamp-2">
+                        {book.title}
+                      </CardTitle>
+                      {book.author && (
+                        <CardDescription className="text-xs">
+                          {book.author}
+                        </CardDescription>
+                      )}
+                    </CardHeader>
+                  </Card>
+                </Link>
+              );
+            })}
           </div>
         )}
       </main>
